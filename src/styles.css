@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Instrument Serif", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --color-background: #f3efe6;
+  --color-foreground: #1a1714;
+  --color-card: #fbf8f1;
+  --color-card-foreground: #1a1714;
+  --color-primary: #1a1714;
+  --color-primary-foreground: #fbf8f1;
+  --color-secondary: #ebe6db;
+  --color-secondary-foreground: #1a1714;
+  --color-muted: #ebe6db;
+  --color-muted-foreground: #6b645b;
+  --color-accent: #e3ddd0;
+  --color-accent-foreground: #1a1714;
+  --color-border: #ddd6c8;
+  --color-input: #ddd6c8;
+  --color-ring: #1a1714;
+  --color-destructive: #8f3d2b;
+  --color-destructive-foreground: #fbf8f1;
+  --color-warning: #6b5344;
+  --color-warning-foreground: #6b5344;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-2xl: 28px;
+  --radius-3xl: 32px;
+
+  --shadow-card:
+    0px 0px 0px 1px rgba(26, 23, 20, 0.06),
+    0px 1px 2px -1px rgba(26, 23, 20, 0.06),
+    0px 2px 4px 0px rgba(26, 23, 20, 0.04);
+  --shadow-card-hover:
+    0px 0px 0px 1px rgba(26, 23, 20, 0.08),
+    0px 1px 2px -1px rgba(26, 23, 20, 0.08),
+    0px 2px 4px 0px rgba(26, 23, 20, 0.06);
+
+  --ease-out-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-micro: 80ms;
+  --duration-quick: 150ms;
+  --duration-fast: 250ms;
+  --duration-slow: 400ms;
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    line-height: 1.5;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

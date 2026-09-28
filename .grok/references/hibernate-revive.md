@@ -15,7 +15,9 @@ This is the surrounding lifecycle behaviour.
   and **restore `startup.sh`** before verifying the preview.
 
 A revive with no `startup.sh` leaves nothing listening on `:8080`, so the user
-sees an empty preview pane.
+sees an empty preview pane. (`:8080` is the Grok sandbox's preview port —
+platform behavior, unchanged. On the owner's own machine the dev server
+listens on 8089 per the port map.)
 
 ## A `startup.sh` that satisfies the rules
 

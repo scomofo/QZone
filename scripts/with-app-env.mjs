@@ -88,6 +88,15 @@ export function projectRoot() {
 }
 
 /**
+ * Windows-only shell for the child. Bare `vite`/`npm` are `.cmd` shims there,
+ * which `spawn` cannot run without a shell (`spawn vite ENOENT`); everywhere
+ * else the child keeps `shell: false` so arguments are never re-parsed.
+ */
+export function shellOption(platform = process.platform) {
+  return platform === "win32" ? { shell: true } : {};
+}
+
+/**
  * Whether `moduleUrl` is the script node was asked to run.
  *
  * Both sides are resolved through symlinks: node realpaths `import.meta.url`
@@ -111,7 +120,7 @@ function main(argv) {
     process.exit(2);
   }
   const env = mergeAppEnv(readAppEnv(projectRoot()), process.env);
-  const child = spawn(command, args, { stdio: "inherit", env });
+  const child = spawn(command, args, { stdio: "inherit", env, ...shellOption() });
   // The dev server is long-running and is stopped by signalling this wrapper.
   for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) {
     process.on(signal, () => child.kill(signal));

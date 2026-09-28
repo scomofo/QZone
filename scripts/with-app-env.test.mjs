@@ -11,6 +11,7 @@ import {
   parseAppEnv,
   projectRoot,
   readAppEnv,
+  shellOption,
 } from "./with-app-env.mjs";
 
 const execFileAsync = promisify(execFile);
@@ -125,4 +126,21 @@ test("the CLI still runs when invoked through a symlinked path", async () => {
     PRINT_FLAG,
   ]);
   assert.equal(stdout, "false");
+});
+
+test("on win32 the child spawns through a shell (bare .cmd shims)", () => {
+  // `vite`/`npm` resolve to `.cmd` shims on Windows, which `spawn` cannot run
+  // without a shell (`spawn vite ENOENT`).
+  assert.deepEqual(shellOption("win32"), { shell: true });
+});
+
+test("off win32 the child keeps shell:false", () => {
+  // Arguments must never be re-parsed by a shell on POSIX.
+  assert.deepEqual(shellOption("linux"), {});
+  assert.deepEqual(shellOption("darwin"), {});
+});
+
+test("shellOption defaults to the current platform", () => {
+  const expected = process.platform === "win32" ? { shell: true } : {};
+  assert.deepEqual(shellOption(), expected);
 });

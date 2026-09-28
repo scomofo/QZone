@@ -301,6 +301,9 @@ async function restart() {
     cwd: ROOT,
     detached: true,
     stdio: ["ignore", log, log],
+    // `npm` is a `.cmd` shim on Windows, which `spawn` cannot run without a
+    // shell; the /proc guard above keeps this path Linux-only in practice.
+    shell: process.platform === "win32",
   });
   child.unref();
   writeFileSync(PID_FILE, `${child.pid}\n`);

@@ -4,7 +4,9 @@
 capabilities and the depth judgment around it.
 
 Everything here runs **in the sandbox** against `http://127.0.0.1:8080` — it is
-**not** the user's Grok chat tab. Use whatever browser capability you have
+**not** the user's Grok chat tab. (`0.0.0.0:8080` is the sandbox's preview-proxy
+contract — platform behavior, unchanged. On the owner's own machine the dev
+server runs on 8089 per the port map.) Use whatever browser capability you have
 **yourself**, so quality beats curl-only.
 
 1. **Grok browser / computer-use / MCP browser tools**, if listed — open

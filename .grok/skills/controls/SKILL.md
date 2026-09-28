@@ -209,6 +209,10 @@ Wire `window.__controlsTest` from the game loop when `import.meta.env.DEV` or a
 
 ### 5c. Automated smoke (run it)
 
+> §5c runs **in the Grok sandbox** against the platform's 8080 preview port
+> (contract, unchanged); local dev on the owner's machine is 8089 per the port
+> map.
+
 Drive the §5b probe with the preinstalled **`agent-browser`** CLI — that is the
 first move, not a hand-written script. **A thrown `eval` exits non-zero; a
 merely falsy one does not**, so assert by throwing. Run it as one `batch` — one

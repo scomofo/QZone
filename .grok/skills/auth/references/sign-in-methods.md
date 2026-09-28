@@ -30,10 +30,11 @@ Use **only** these three — no other method is supported:
   error). **Do not** invent a new Better Auth config.
 
   If sign-up/sign-in returns **"Invalid origin"**, do **not** disable CSRF and
-  do **not** edit `server.ts`. The template's `trustedOrigins` already covers
-  `*.grok-sandbox.com` and local loopback on port 8080 (`localhost` /
-  `127.0.0.1` / `[::1]`). Open the app at one of those origins (not a random
-  host/port).
+  do **not** edit `server.ts`. The template's `trustedOrigins` covers
+  `*.grok-sandbox.com` and, in the Grok sandbox, local loopback on port 8080
+  (`localhost` / `127.0.0.1` / `[::1]`). Local dev runs on port 8089 per the
+  port map and `trustedOrigins` already covers it — open the app at
+  `localhost:8089` (not a random host/port).
 
 Do **NOT** add or use anything else: no other social / OAuth providers (GitHub,
 Apple, Discord, Microsoft, Facebook, …), and no magic links, passkeys, one-time

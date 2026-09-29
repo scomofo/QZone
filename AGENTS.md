@@ -51,6 +51,12 @@ their machine.
   (§ "Communication rules"), and **speak in product terms** — ports, paths,
   `localhost`, "container", tool names and `curl` are noise to them.
 
+**Port map vs sandbox:** In Grok's sandbox the preview proxy auto-discovers
+`0.0.0.0:8080` — platform behavior, unchanged. This repo is also worked on
+directly on the owner's machine, where local dev runs on **8089** per the port
+map (the `dev` script's `--port` flag overrides `vite.config`'s `server.port`
+locally). Keep 8080 in the sandbox; follow the port map locally.
+
 ---
 
 ## 0.5 First, decide whether to build (triage before scaffolding anything)
@@ -111,7 +117,9 @@ it with the same priority as this file.
 
 - **`/workspace`** is the project root; Linux container, **Node 22**.
 - The app **must listen on `0.0.0.0:8080`** — the preview proxy prefers a server
-  bound on all interfaces. Don't bind loopback-only; don't pick another port.
+  bound on all interfaces. Don't bind loopback-only; in the Grok sandbox don't
+  pick another port — there, 8080 is non-negotiable platform behavior. Local
+  dev instead follows the owner's port map (8089).
 - The sandbox may be stopped or replaced; **`/workspace/startup.sh`** is the
   restart contract you own.
 

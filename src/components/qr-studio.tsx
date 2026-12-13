@@ -11,10 +11,12 @@ import {
   EC_LEVELS,
   filenameFrom,
   friendlyQrError,
+  currentQrPreview,
   HEX_COLOR,
   QR_SIZE,
   renderQrDataUrl,
   type ErrorLevel,
+  type QrRenderResult,
 } from "@/lib/qr";
 
 const DEFAULT_FG = "#1a1714";
@@ -118,48 +120,32 @@ export function QrStudio() {
   const [bg, setBg] = useState(DEFAULT_BG);
   const [size, setSize] = useState<number>(QR_SIZE.default);
   const [level, setLevel] = useState<ErrorLevel>("M");
-  const [src, setSrc] = useState<string | null>(null);
-  const [status, setStatus] = useState<"empty" | "ready" | "error">("empty");
-  const [error, setError] = useState<string | null>(null);
-
-  const payload = text.trim();
+  const [result, setResult] = useState<QrRenderResult | null>(null);
+  const request = useMemo(() => ({ text, size, fg, bg, level }), [text, size, fg, bg, level]);
+  const preview = currentQrPreview(request, result);
+  const status = preview.status;
   const contrast = useMemo(() => contrastRatio(fg, bg), [fg, bg]);
   const lowContrast = contrast < 4.5;
   const selectedEc = EC_LEVELS.find((item) => item.value === level) ?? EC_LEVELS[1];
 
   useEffect(() => {
-    if (!payload) {
-      setStatus("empty");
-      setSrc(null);
-      setError(null);
-      return;
-    }
-
+    if (!request.text.length) return;
     let cancelled = false;
-
-    renderQrDataUrl(payload, { size, fg, bg, level })
-      .then((url) => {
-        if (cancelled) return;
-        setSrc(url);
-        setStatus("ready");
-        setError(null);
+    renderQrDataUrl(request.text, request)
+      .then(src => {
+        if (!cancelled) setResult({ request, status: "ready", src });
       })
-      .catch((reason: unknown) => {
-        if (cancelled) return;
-        setStatus("error");
-        setError(friendlyQrError(reason));
+      .catch((error: unknown) => {
+        if (!cancelled) setResult({ request, status: "error", error: friendlyQrError(error) });
       });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [payload, size, fg, bg, level]);
+    return () => { cancelled = true; };
+  }, [request]);
 
   function handleDownload() {
-    if (!src || status !== "ready") return;
+    if (preview.status !== "ready") return;
     const link = document.createElement("a");
-    link.href = src;
-    link.download = filenameFrom(payload);
+    link.href = preview.src;
+    link.download = filenameFrom(preview.request.text);
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -206,7 +192,7 @@ export function QrStudio() {
             <div className="flex items-baseline justify-between gap-3">
               <Label htmlFor={contentId}>Content</Label>
               <span className="font-mono text-xs tabular-nums text-muted-foreground">
-                {payload.length} {payload.length === 1 ? "character" : "characters"}
+                {text.length} {text.length === 1 ? "character" : "characters"}
               </span>
             </div>
             <Textarea
@@ -226,10 +212,10 @@ export function QrStudio() {
           <div className="rounded-3xl bg-card p-4 shadow-card sm:p-5">
             <div className="flex flex-col gap-4 rounded-2xl bg-secondary/60 p-4">
               <div className="flex min-h-64 items-center justify-center rounded-xl bg-secondary px-4 py-8">
-                {status === "ready" && src ? (
+                {preview.status === "ready" ? (
                   <img
-                    src={src}
-                    alt={`QR code for ${payload}`}
+                    src={preview.src}
+                    alt={`QR code for ${text}`}
                     width={size}
                     height={size}
                     className="h-auto w-full max-w-[240px] outline outline-1 -outline-offset-1 outline-border"
@@ -241,11 +227,11 @@ export function QrStudio() {
                     <p className="text-sm text-muted-foreground">Your mark appears here as you type.</p>
                   </div>
                 ) : null}
-                {status === "error" ? (
+                {preview.status === "error" ? (
                   <div className="flex max-w-xs flex-col items-center gap-2 px-2 text-center">
                     <CircleAlert className="size-6 text-destructive" aria-hidden="true" />
                     <p className="text-sm text-foreground" role="alert">
-                      {error}
+                      {preview.error}
                     </p>
                   </div>
                 ) : null}
@@ -265,7 +251,7 @@ export function QrStudio() {
                 <p className="text-center text-xs text-muted-foreground">
                   {status === "ready"
                     ? `${size} × ${size} · ${selectedEc.name} correction`
-                    : "Waiting for content"}
+                    : status === "pending" ? "Generating QR code…" : "Waiting for content"}
                 </p>
               </div>
             </div>

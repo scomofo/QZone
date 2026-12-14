@@ -80,6 +80,17 @@ export type QrRenderOptions = {
   level: ErrorLevel;
 };
 
+type QrRequest = QrRenderOptions & { text: string };
+export type QrRenderResult =
+  | { request: QrRequest; status: "ready"; src: string }
+  | { request: QrRequest; status: "error"; error: string };
+
+export function currentQrPreview(request: QrRequest, result: QrRenderResult | null) {
+  if (!request.text.length) return { status: "empty" } as const;
+  if (result?.request !== request) return { status: "pending" } as const;
+  return result;
+}
+
 export async function renderQrDataUrl(text: string, options: QrRenderOptions) {
   const { toDataURL } = await import("qrcode");
   return toDataURL(text, {

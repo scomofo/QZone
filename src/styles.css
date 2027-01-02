@@ -1,5 +1,78 @@
 @import "tailwindcss";
 
+.label-page {
+  padding: 1rem;
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
+  border-radius: var(--radius-2xl);
+}
+
+.label-page + .label-page {
+  margin-top: 1.5rem;
+}
+
+.label-grid {
+  background: white;
+  outline: 1px solid var(--color-border);
+}
+
+.sheet-label {
+  outline: 1px dashed var(--color-border);
+}
+
+@media print {
+  @page {
+    margin: 12mm;
+    size: portrait;
+  }
+
+  body:has(.label-pages),
+  main:has(.label-pages) {
+    background: white;
+    min-height: 0;
+  }
+
+  .label-page {
+    padding: 0;
+    box-shadow: none;
+    background: white;
+    break-inside: avoid;
+  }
+
+  .label-page + .label-page {
+    margin-top: 0;
+    break-before: page;
+  }
+
+  .label-grid {
+    margin: auto;
+    width: 183mm;
+    grid-template-columns: repeat(3, 61mm);
+    grid-auto-rows: 25mm;
+    outline: none;
+  }
+
+  .sheet-label {
+    color: black;
+    outline: 0.5pt dashed #bbb;
+    padding: 1.5mm;
+    flex-direction: row;
+    gap: 1mm;
+  }
+
+  .sheet-label img {
+    width: 22mm;
+    height: 22mm;
+    flex: none;
+  }
+
+  .sheet-label span {
+    min-width: 0;
+    text-align: start;
+    font: bold 9pt/1.12 Arial, sans-serif;
+  }
+}
+
 @theme {
   --font-sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
   --font-display: "Instrument Serif", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;

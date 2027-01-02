@@ -1,5 +1,5 @@
-import { useEffect, useId, useMemo, useState } from "react";
-import { ArrowLeftRight, CircleAlert, Download, RotateCcw } from "lucide-react";
+import { lazy, Suspense, useEffect, useId, useMemo, useState } from "react";
+import { ArrowLeftRight, CircleAlert, Download, Grid3X3, QrCode, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -21,6 +21,7 @@ import {
 
 const DEFAULT_FG = "#1a1714";
 const DEFAULT_BG = "#ffffff";
+const QrSheet = lazy(() => import("./qr-sheet"));
 
 function MarkIcon({ className }: { className?: string }) {
   return (
@@ -109,6 +110,8 @@ function ColorField({
 }
 
 export function QrStudio() {
+  const [mode, setMode] = useState("single");
+  const [sheetSource, setSheetSource] = useState("");
   const contentId = useId();
   const sizeId = useId();
   const fgId = useId();
@@ -162,8 +165,8 @@ export function QrStudio() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-8 sm:px-6 sm:py-12 lg:py-16">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-8 sm:px-6 sm:py-12 lg:py-16 print:block print:max-w-none print:p-0">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between print:hidden">
         <div className="flex items-start gap-3">
           <span className="mt-1 flex size-10 items-center justify-center rounded-lg bg-card text-foreground shadow-card">
             <MarkIcon className="size-5" />
@@ -175,12 +178,29 @@ export function QrStudio() {
             </h1>
           </div>
         </div>
-        <p className="max-w-sm text-sm text-muted-foreground sm:text-right">
-          Type a URL or any text. The mark updates as you go. Download a PNG when it looks right.
-        </p>
+        <RadioGroup
+          aria-label="Output"
+          value={mode}
+          onValueChange={setMode}
+          orientation="horizontal"
+          className="grid grid-cols-2 gap-1 rounded-xl bg-secondary p-1 sm:w-80"
+        >
+          <RadioGroupItem value="single" className="gap-2">
+            <QrCode className="size-4" aria-hidden="true" /> Single code
+          </RadioGroupItem>
+          <RadioGroupItem value="sheet" className="gap-2">
+            <Grid3X3 className="size-4" aria-hidden="true" /> Label sheet
+          </RadioGroupItem>
+        </RadioGroup>
       </header>
 
+      {mode === "sheet" && (
+        <Suspense fallback={<p role="status">Opening label sheet…</p>}>
+          <QrSheet source={sheetSource} onChange={setSheetSource} />
+        </Suspense>
+      )}
       <form
+        hidden={mode !== "single"}
         className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20.5rem]"
         onSubmit={(event) => {
           event.preventDefault();
